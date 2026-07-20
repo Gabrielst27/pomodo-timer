@@ -1,8 +1,9 @@
 import { useNavigation } from "@react-navigation/native";
 import { Text, TouchableOpacity, View } from "react-native";
+import { TNavigationScreenProps } from "../AppRoutes";
 
 export function HomePage() {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<TNavigationScreenProps>();
   return (
     <View>
       <Text style={{ fontFamily: "LexendDecaRegular" }}>Home page</Text>
