@@ -1,5 +1,3 @@
-import { View } from "react-native";
-import { HomePage } from "./pages/Home";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import {
@@ -7,6 +5,7 @@ import {
   LexendDeca_700Bold,
 } from "@expo-google-fonts/lexend-deca";
 import { useEffect } from "react";
+import { AppRoutes } from "./AppRoutes";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -24,9 +23,5 @@ export default function App() {
 
   if (!loaded && !error) return null;
 
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <HomePage></HomePage>
-    </View>
-  );
+  return <AppRoutes />;
 }
