@@ -1,7 +1,7 @@
 export const Theme = {
   colors: {
     primary: "#137844",
-    background: "#062013",
+    background: "#020B06",
     text: "white",
     divider: "#373738",
   },

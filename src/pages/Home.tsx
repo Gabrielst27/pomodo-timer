@@ -1,10 +1,11 @@
 import { useNavigation } from "@react-navigation/native";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { TNavigationScreenProps } from "../AppRoutes";
 import { Button } from "../shared/components/Button";
 import { CircularProgress } from "../shared/components/CircularProgress";
 import { Theme } from "../shared/themes/Theme";
 import { MaterialIcons } from "@expo/vector-icons";
+import { Text } from "../shared/components/Text";
 
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
@@ -19,11 +20,11 @@ export function HomePage() {
       <View style={styles.container}>
         <View style={styles.titleGroup}>
           <View style={styles.titleContainer}>
-            <Text style={styles.titleText}>Pomodoro</Text>
+            <Text size="titleLg" text="Pomodoro" />
           </View>
 
           <View style={styles.stateContainer}>
-            <Text style={styles.stateText}>Hora de se concentrar</Text>
+            <Text text="Hora de se concentrar" />
             {/* <Text style={styles.stateText}>Pausa curta</Text>
           <Text style={styles.stateText}>Pausa longa</Text>
           <Text style={styles.stateText}>Cronômetro em pausa</Text> */}
@@ -49,7 +50,7 @@ export function HomePage() {
       </View> */}
 
         <View style={styles.pomodorosContainer}>
-          <Text style={styles.pomodorosText}>Pomodoros: </Text>
+          <Text text="Pomodoros:" />
 
           <View style={styles.pomodorosIndicator} />
           <View style={styles.pomodorosIndicator} />
@@ -79,27 +80,12 @@ const styles = StyleSheet.create({
   progressContainer: { flexDirection: "row", justifyContent: "center" },
   titleContainer: { alignItems: "center" },
   titleGroup: { gap: 24 },
-  titleText: {
-    color: Theme.colors.text,
-    fontSize: Theme.fontSizes.titleLg,
-    fontFamily: Theme.fonts.lexendDecaBold,
-  },
   stateContainer: { alignItems: "center" },
-  stateText: {
-    color: Theme.colors.text,
-    fontSize: Theme.fontSizes.body,
-    fontFamily: Theme.fonts.lexendDecaRegular,
-  },
   pomodorosContainer: {
     alignItems: "center",
     flexDirection: "row",
     gap: 8,
     justifyContent: "center",
-  },
-  pomodorosText: {
-    color: Theme.colors.text,
-    fontSize: Theme.fontSizes.body,
-    fontFamily: Theme.fonts.lexendDecaRegular,
   },
   pomodorosIndicator: {
     width: 20,

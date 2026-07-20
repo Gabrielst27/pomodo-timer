@@ -1,5 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
 import { Theme } from "../themes/Theme";
+import { Text } from "./Text";
 
 type ButtonProps = {
   text: string;
@@ -13,15 +14,7 @@ export function Button({ text, variant = "default" }: ButtonProps) {
         variant === "default" ? styles.defaultButton : styles.secondaryButton
       }
     >
-      <Text
-        style={
-          variant === "default"
-            ? styles.defaultButtonText
-            : styles.secondaryButtonText
-        }
-      >
-        {text}
-      </Text>
+      <Text text={text} />
     </TouchableOpacity>
   );
 }
@@ -35,11 +28,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  defaultButtonText: {
-    color: Theme.colors.text,
-    fontSize: Theme.fontSizes.body,
-    fontFamily: Theme.fonts.lexendDecaRegular,
-  },
   secondaryButton: {
     borderWidth: 2,
     borderColor: Theme.colors.primary,
@@ -48,10 +36,5 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     alignItems: "center",
     justifyContent: "center",
-  },
-  secondaryButtonText: {
-    color: Theme.colors.text,
-    fontSize: Theme.fontSizes.body,
-    fontFamily: Theme.fonts.lexendDecaRegular,
   },
 });
