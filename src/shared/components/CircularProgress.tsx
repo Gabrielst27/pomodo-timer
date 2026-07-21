@@ -7,7 +7,7 @@ export function CircularProgress() {
     <AnimatedCircularProgress
       size={160}
       width={7}
-      fill={70}
+      fill={0}
       tintColor={Theme.colors.divider}
       backgroundColor={Theme.colors.primary}
       rotation={0}

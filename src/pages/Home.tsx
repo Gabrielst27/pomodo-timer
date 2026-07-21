@@ -6,9 +6,14 @@ import { CircularProgress } from "../shared/components/CircularProgress";
 import { Theme } from "../shared/themes/Theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Text } from "../shared/components/Text";
+import { useState } from "react";
 
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
+
+  const [isRunning, setIsRunning] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+
   return (
     <View style={styles.mainContainer}>
       <Button
@@ -27,10 +32,15 @@ export function HomePage() {
           </View>
 
           <View style={styles.stateContainer}>
-            <Text text="Hora de se concentrar" />
-            {/* <Text style={styles.stateText}>Pausa curta</Text>
-          <Text style={styles.stateText}>Pausa longa</Text>
-          <Text style={styles.stateText}>Cronômetro em pausa</Text> */}
+            {isRunning ? (
+              isPaused ? (
+                <Text text="Cronômetro em pausa" />
+              ) : (
+                <Text text="Hora de se concentrar" />
+              )
+            ) : (
+              <Text text="Vamos nos concentrar?" />
+            )}
           </View>
 
           <View style={styles.progressContainer}>
@@ -38,19 +48,34 @@ export function HomePage() {
           </View>
         </View>
 
-        <View style={styles.buttonContainer}>
-          <Button text="Iniciar" />
-        </View>
-
-        {/* <View style={styles.buttonContainer}>
-        <Button text="Pausar" />
-        <Button text="Parar" variant="secondary" />
-      </View>
-
-      <View style={styles.buttonContainer}>
-        <Button text="Continuar" />
-        <Button text="Reiniciar" variant="secondary" />
-      </View> */}
+        {isRunning ? (
+          isPaused ? (
+            <View style={styles.buttonContainer}>
+              <Button text="Continuar" onPress={() => setIsPaused(false)} />
+              <Button
+                text="Reiniciar"
+                variant="secondary"
+                onPress={() => {
+                  setIsRunning(false);
+                  setIsPaused(false);
+                }}
+              />
+            </View>
+          ) : (
+            <View style={styles.buttonContainer}>
+              <Button text="Pausar" onPress={() => setIsPaused(true)} />
+              <Button
+                text="Parar"
+                variant="secondary"
+                onPress={() => setIsRunning(false)}
+              />
+            </View>
+          )
+        ) : (
+          <View style={styles.buttonContainer}>
+            <Button text="Iniciar" onPress={() => setIsRunning(true)} />
+          </View>
+        )}
 
         <View style={styles.pomodorosContainer}>
           <Text text="Pomodoros:" />
