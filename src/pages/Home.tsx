@@ -19,12 +19,36 @@ export function HomePage() {
   const [counter, setCounter] = useState(12.5 * 60);
 
   useEffect(() => {
+    if (!isRunning || isPaused) return;
+
     const intervalId = setInterval(() => {
-      setCounter((prev) => prev - 1);
+      setCounter((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
     }, 1000);
 
     return () => clearInterval(intervalId);
-  }, []);
+  }, [isRunning, isPaused]);
+
+  function handleStart() {
+    setIsRunning(true);
+  }
+
+  function handlePause() {
+    setIsPaused(true);
+  }
+
+  function handleStop() {
+    setStep(1);
+    setIsRunning(false);
+    setIsPaused(false);
+    setCounter(currentCycle);
+  }
+
+  function handleContinue() {
+    setIsPaused(false);
+  }
 
   return (
     <View style={styles.mainContainer}>
@@ -63,29 +87,18 @@ export function HomePage() {
         {isRunning ? (
           isPaused ? (
             <View style={styles.buttonContainer}>
-              <Button text="Continuar" onPress={() => setIsPaused(false)} />
-              <Button
-                text="Reiniciar"
-                variant="secondary"
-                onPress={() => {
-                  setIsRunning(false);
-                  setIsPaused(false);
-                }}
-              />
+              <Button text="Continuar" onPress={handleContinue} />
+              <Button text="Parar" variant="secondary" onPress={handleStop} />
             </View>
           ) : (
             <View style={styles.buttonContainer}>
-              <Button text="Pausar" onPress={() => setIsPaused(true)} />
-              <Button
-                text="Parar"
-                variant="secondary"
-                onPress={() => setIsRunning(false)}
-              />
+              <Button text="Pausar" onPress={handlePause} />
+              <Button text="Parar" variant="secondary" onPress={handleStop} />
             </View>
           )
         ) : (
           <View style={styles.buttonContainer}>
-            <Button text="Iniciar" onPress={() => setIsRunning(true)} />
+            <Button text="Iniciar" onPress={handleStart} />
           </View>
         )}
 
