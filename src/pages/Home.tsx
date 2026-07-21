@@ -11,12 +11,15 @@ export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
   return (
     <View style={styles.mainContainer}>
-      <TouchableOpacity
-        style={styles.settingsButton}
+      <Button
+        variant="icon"
+        icon={
+          <MaterialIcons name="settings" size={28} color={Theme.colors.text} />
+        }
         onPress={() => navigation.navigate("Settings")}
-      >
-        <MaterialIcons size={28} color={Theme.colors.text} name="settings" />
-      </TouchableOpacity>
+        style={styles.settingsButton}
+        text=""
+      ></Button>
       <View style={styles.container}>
         <View style={styles.titleGroup}>
           <View style={styles.titleContainer}>

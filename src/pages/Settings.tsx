@@ -5,17 +5,27 @@ import { Button } from "../shared/components/Button";
 import { Theme } from "../shared/themes/Theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Text } from "../shared/components/Text";
+import { useState } from "react";
 
 export function SettingsPage() {
   const navigation = useNavigation<TNavigationScreenProps>();
+
+  const [focusPeriod, setFocusPeriod] = useState<15 | 25 | 35>(25);
+  const [shortPause, setShortPause] = useState<3 | 5 | 7>(5);
+  const [longPause, setLongPause] = useState<10 | 15 | 20>(15);
+  const [showNotification, setShowNotification] = useState<boolean>(true);
+
   return (
     <View style={styles.mainContainer}>
-      <TouchableOpacity
-        style={styles.goBackButton}
+      <Button
+        variant="icon"
+        icon={
+          <MaterialIcons name="close" size={28} color={Theme.colors.text} />
+        }
         onPress={() => navigation.goBack()}
-      >
-        <MaterialIcons size={28} color={Theme.colors.text} name="close" />
-      </TouchableOpacity>
+        style={styles.goBackButton}
+        text=""
+      ></Button>
       <View style={styles.container}>
         <View style={styles.titleContainer}>
           <Text size="titleLg" text="Configurações" />
@@ -25,9 +35,21 @@ export function SettingsPage() {
           <View style={styles.formFieldContainer}>
             <Text text="Período de foco" />
             <View style={styles.formFieldButtons}>
-              <Button text="15 min" />
-              <Button variant="secondary" text="25 min" />
-              <Button variant="secondary" text="35 min" />
+              <Button
+                variant={focusPeriod === 15 ? "default" : "secondary"}
+                text="15 min"
+                onPress={() => setFocusPeriod(15)}
+              />
+              <Button
+                variant={focusPeriod === 25 ? "default" : "secondary"}
+                text="25 min"
+                onPress={() => setFocusPeriod(25)}
+              />
+              <Button
+                variant={focusPeriod === 35 ? "default" : "secondary"}
+                text="35 min"
+                onPress={() => setFocusPeriod(35)}
+              />
             </View>
           </View>
         </View>
@@ -35,9 +57,21 @@ export function SettingsPage() {
           <View style={styles.formFieldContainer}>
             <Text text="Pausa curta" />
             <View style={styles.formFieldButtons}>
-              <Button text="3 min" />
-              <Button variant="secondary" text="5 min" />
-              <Button variant="secondary" text="7 min" />
+              <Button
+                text="3 min"
+                variant={shortPause === 3 ? "default" : "secondary"}
+                onPress={() => setShortPause(3)}
+              />
+              <Button
+                text="5 min"
+                variant={shortPause === 5 ? "default" : "secondary"}
+                onPress={() => setShortPause(5)}
+              />
+              <Button
+                text="7 min"
+                variant={shortPause === 7 ? "default" : "secondary"}
+                onPress={() => setShortPause(7)}
+              />
             </View>
           </View>
         </View>
@@ -45,9 +79,21 @@ export function SettingsPage() {
           <View style={styles.formFieldContainer}>
             <Text text="Pausa longa" />
             <View style={styles.formFieldButtons}>
-              <Button text="10 min" />
-              <Button variant="secondary" text="15 min" />
-              <Button variant="secondary" text="20 min" />
+              <Button
+                text="10 min"
+                variant={longPause === 10 ? "default" : "secondary"}
+                onPress={() => setLongPause(10)}
+              />
+              <Button
+                text="15 min"
+                variant={longPause === 15 ? "default" : "secondary"}
+                onPress={() => setLongPause(15)}
+              />
+              <Button
+                text="20 min"
+                variant={longPause === 20 ? "default" : "secondary"}
+                onPress={() => setLongPause(20)}
+              />
             </View>
           </View>
         </View>
@@ -55,8 +101,16 @@ export function SettingsPage() {
           <View style={styles.formFieldContainer}>
             <Text text="Notificações" />
             <View style={styles.formFieldButtons}>
-              <Button text="Ativado" />
-              <Button variant="secondary" text="Desativado" />
+              <Button
+                text="Ativado"
+                variant={showNotification === true ? "default" : "secondary"}
+                onPress={() => setShowNotification(true)}
+              />
+              <Button
+                text="Desativado"
+                variant={showNotification === false ? "default" : "secondary"}
+                onPress={() => setShowNotification(false)}
+              />
             </View>
           </View>
         </View>
