@@ -6,7 +6,7 @@ import { CircularProgress } from "../shared/components/CircularProgress";
 import { Theme } from "../shared/themes/Theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Text } from "../shared/components/Text";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
@@ -14,6 +14,17 @@ export function HomePage() {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+
+  const [currentCycle] = useState(25 * 60);
+  const [counter, setCounter] = useState(12.5 * 60);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setCounter((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, []);
 
   return (
     <View style={styles.mainContainer}>
@@ -45,7 +56,7 @@ export function HomePage() {
           </View>
 
           <View style={styles.progressContainer}>
-            <CircularProgress />
+            <CircularProgress counter={counter} currentCycle={currentCycle} />
           </View>
         </View>
 

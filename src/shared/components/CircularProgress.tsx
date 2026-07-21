@@ -1,17 +1,31 @@
 import { AnimatedCircularProgress } from "react-native-circular-progress";
 import { Theme } from "../themes/Theme";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "react-native";
+import { Text } from "./Text";
 
-export function CircularProgress() {
+type CircularProgressProps = {
+  currentCycle: number;
+  counter: number;
+};
+
+export function CircularProgress({
+  counter,
+  currentCycle,
+}: CircularProgressProps) {
   return (
     <AnimatedCircularProgress
       size={160}
       width={7}
-      fill={0}
+      fill={100 - (counter / currentCycle) * 100}
       tintColor={Theme.colors.divider}
       backgroundColor={Theme.colors.primary}
       rotation={0}
-      children={() => <Text style={styles.text}>12:45</Text>}
+      children={() => (
+        <Text
+          text={`${Math.floor(counter / 60)}:${(counter % 60).toString().padStart(2, "0")}`}
+          size="titleLg"
+        />
+      )}
     />
   );
 }
