@@ -11,6 +11,7 @@ import { useState } from "react";
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
 
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -80,10 +81,26 @@ export function HomePage() {
         <View style={styles.pomodorosContainer}>
           <Text text="Pomodoros:" />
 
-          <View style={styles.pomodorosIndicator} />
-          <View style={styles.pomodorosIndicator} />
-          <View style={styles.pomodorosIndicator} />
-          <View style={styles.pomodorosIndicator} />
+          <View
+            style={
+              step >= 1 ? styles.pomodorosComplete : styles.pomodorosIndicator
+            }
+          />
+          <View
+            style={
+              step >= 2 ? styles.pomodorosComplete : styles.pomodorosIndicator
+            }
+          />
+          <View
+            style={
+              step >= 3 ? styles.pomodorosComplete : styles.pomodorosIndicator
+            }
+          />
+          <View
+            style={
+              step >= 4 ? styles.pomodorosComplete : styles.pomodorosIndicator
+            }
+          />
         </View>
       </View>
     </View>
