@@ -9,6 +9,7 @@ import { Text } from "../shared/components/Text";
 import { useCallback, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppStateModel } from "../models/app-state.model";
+import { updateStateByElapsedTime } from "../shared/helpers/update-state-by-elapsed-time";
 
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
@@ -57,11 +58,12 @@ export function HomePage() {
     AsyncStorage.getItem("APP_STATE").then((value) => {
       const appState: AppStateModel | null = JSON.parse(value || "null");
       if (!appState) return;
-      setStep(appState.step);
-      setIsRunning(appState.isRunning);
-      setIsPaused(appState.isPaused);
-      setCounter(appState.counter);
-      setCurrentStatus(appState.currentStatus);
+      const updatedAppState = updateStateByElapsedTime(appState);
+      setStep(updatedAppState.step);
+      setIsRunning(updatedAppState.isRunning);
+      setIsPaused(updatedAppState.isPaused);
+      setCounter(updatedAppState.counter);
+      setCurrentStatus(updatedAppState.currentStatus);
     });
   }, []);
 
@@ -95,6 +97,9 @@ export function HomePage() {
       counter,
       currentStatus,
       step,
+      currentFocusTime,
+      currentShortBreakTime,
+      currentLongBreakTime,
     };
     AsyncStorage.setItem("APP_STATE", JSON.stringify(state));
   }, [
