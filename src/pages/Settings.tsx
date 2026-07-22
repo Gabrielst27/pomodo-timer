@@ -5,15 +5,54 @@ import { Button } from "../shared/components/Button";
 import { Theme } from "../shared/themes/Theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Text } from "../shared/components/Text";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export function SettingsPage() {
   const navigation = useNavigation<TNavigationScreenProps>();
 
-  const [focusPeriod, setFocusPeriod] = useState<15 | 25 | 35>(25);
-  const [shortPause, setShortPause] = useState<3 | 5 | 7>(5);
-  const [longPause, setLongPause] = useState<10 | 15 | 20>(15);
+  const [loaded, setLoaded] = useState(false);
+
   const [showNotification, setShowNotification] = useState<boolean>(true);
+  const [focusPeriod, setFocusPeriod] = useState<15 | 25 | 35>(25);
+  const [shortBreak, setShortBreak] = useState<3 | 5 | 7>(5);
+  const [longBreak, setLongBreak] = useState<10 | 15 | 20>(15);
+
+  useEffect(() => {
+    Promise.all([
+      AsyncStorage.getItem("FOCUS_PERIOD"),
+      AsyncStorage.getItem("SHOW_NOTIFICATIONS"),
+      AsyncStorage.getItem("SHORT_BREAK"),
+      AsyncStorage.getItem("LONG_BREAK"),
+    ])
+      .then(([focus, notification, short, long]) => {
+        setFocusPeriod(JSON.parse(focus || "25"));
+        setShowNotification(notification === "true");
+        setShortBreak(JSON.parse(short || "5"));
+        setLongBreak(JSON.parse(long || "15"));
+      })
+      .finally(() => setLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    AsyncStorage.setItem("FOCUS_PERIOD", focusPeriod.toString());
+  }, [focusPeriod, loaded]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    AsyncStorage.setItem("SHOW_NOTIFICATIONS", showNotification.toString());
+  }, [showNotification, loaded]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    AsyncStorage.setItem("SHORT_BREAK", shortBreak.toString());
+  }, [shortBreak, loaded]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    AsyncStorage.setItem("LONG_BREAK", longBreak.toString());
+  }, [longBreak, loaded]);
 
   return (
     <View style={styles.mainContainer}>
@@ -59,18 +98,18 @@ export function SettingsPage() {
             <View style={styles.formFieldButtons}>
               <Button
                 text="3 min"
-                variant={shortPause === 3 ? "default" : "secondary"}
-                onPress={() => setShortPause(3)}
+                variant={shortBreak === 3 ? "default" : "secondary"}
+                onPress={() => setShortBreak(3)}
               />
               <Button
                 text="5 min"
-                variant={shortPause === 5 ? "default" : "secondary"}
-                onPress={() => setShortPause(5)}
+                variant={shortBreak === 5 ? "default" : "secondary"}
+                onPress={() => setShortBreak(5)}
               />
               <Button
                 text="7 min"
-                variant={shortPause === 7 ? "default" : "secondary"}
-                onPress={() => setShortPause(7)}
+                variant={shortBreak === 7 ? "default" : "secondary"}
+                onPress={() => setShortBreak(7)}
               />
             </View>
           </View>
@@ -81,18 +120,18 @@ export function SettingsPage() {
             <View style={styles.formFieldButtons}>
               <Button
                 text="10 min"
-                variant={longPause === 10 ? "default" : "secondary"}
-                onPress={() => setLongPause(10)}
+                variant={longBreak === 10 ? "default" : "secondary"}
+                onPress={() => setLongBreak(10)}
               />
               <Button
                 text="15 min"
-                variant={longPause === 15 ? "default" : "secondary"}
-                onPress={() => setLongPause(15)}
+                variant={longBreak === 15 ? "default" : "secondary"}
+                onPress={() => setLongBreak(15)}
               />
               <Button
                 text="20 min"
-                variant={longPause === 20 ? "default" : "secondary"}
-                onPress={() => setLongPause(20)}
+                variant={longBreak === 20 ? "default" : "secondary"}
+                onPress={() => setLongBreak(20)}
               />
             </View>
           </View>
