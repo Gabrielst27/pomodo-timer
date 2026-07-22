@@ -14,9 +14,14 @@ export function HomePage() {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [currentStatus, setCurrentStatus] = useState<
+    "focus" | "short_break" | "long_break"
+  >("focus");
 
-  const [currentCycle] = useState(25 * 60);
-  const [counter, setCounter] = useState(12.5 * 60);
+  const [currentFocusTime] = useState(0.15 * 60);
+  const [currentShortBreakTime] = useState(0.05 * 60);
+  const [currentLongBreakTime] = useState(0.1 * 60);
+  const [counter, setCounter] = useState(0.15 * 60);
 
   useEffect(() => {
     if (!isRunning || isPaused) return;
@@ -31,6 +36,31 @@ export function HomePage() {
     return () => clearInterval(intervalId);
   }, [isRunning, isPaused]);
 
+  useEffect(() => {
+    switch (currentStatus) {
+      case "focus":
+        if (counter <= 0 && step < 4) {
+          setStep((prev) => (prev + 1) as 1 | 2 | 3 | 4);
+          setCurrentStatus("short_break");
+          setCounter(currentShortBreakTime);
+        } else if (counter <= 0 && step === 4) {
+          setStep(1);
+          setCurrentStatus("long_break");
+          setCounter(currentLongBreakTime);
+        }
+        break;
+      case "short_break":
+      case "long_break":
+        if (counter <= 0) {
+          setCurrentStatus("focus");
+          setCounter(currentFocusTime);
+        }
+        break;
+      default:
+        break;
+    }
+  }, [counter, currentStatus, step, currentShortBreakTime]);
+
   function handleStart() {
     setIsRunning(true);
   }
@@ -43,7 +73,7 @@ export function HomePage() {
     setStep(1);
     setIsRunning(false);
     setIsPaused(false);
-    setCounter(currentCycle);
+    setCounter(currentFocusTime);
   }
 
   function handleContinue() {
@@ -71,6 +101,10 @@ export function HomePage() {
             {isRunning ? (
               isPaused ? (
                 <Text text="Cronômetro em pausa" />
+              ) : currentStatus === "short_break" ? (
+                <Text text="Pausa curta" />
+              ) : currentStatus === "long_break" ? (
+                <Text text="Pausa longa" />
               ) : (
                 <Text text="Hora de se concentrar" />
               )
@@ -80,7 +114,16 @@ export function HomePage() {
           </View>
 
           <View style={styles.progressContainer}>
-            <CircularProgress counter={counter} currentCycle={currentCycle} />
+            <CircularProgress
+              counter={counter}
+              currentCycle={
+                currentStatus === "focus"
+                  ? currentFocusTime
+                  : currentStatus === "short_break"
+                    ? currentShortBreakTime
+                    : currentLongBreakTime
+              }
+            />
           </View>
         </View>
 
