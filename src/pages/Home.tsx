@@ -165,12 +165,13 @@ export function HomePage() {
   return (
     <View style={styles.mainContainer}>
       <Button
+        disabled={isRunning}
         variant="icon"
         icon={
           <MaterialIcons name="settings" size={28} color={Theme.colors.text} />
         }
         onPress={() => navigation.navigate("Settings")}
-        style={styles.settingsButton}
+        style={{ ...styles.settingsButton, opacity: isRunning ? 0 : 1 }}
         text=""
       ></Button>
       <View style={styles.container}>
