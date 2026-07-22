@@ -8,6 +8,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { Text } from "../shared/components/Text";
 import { useCallback, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppStateModel } from "../models/app-state.model";
 
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
@@ -53,6 +54,18 @@ export function HomePage() {
   }, [isRunning, isPaused]);
 
   useEffect(() => {
+    AsyncStorage.getItem("APP_STATE").then((value) => {
+      const appState: AppStateModel | null = JSON.parse(value || "null");
+      if (!appState) return;
+      setStep(appState.step);
+      setIsRunning(appState.isRunning);
+      setIsPaused(appState.isPaused);
+      setCounter(appState.counter);
+      setCurrentStatus(appState.currentStatus);
+    });
+  }, []);
+
+  useEffect(() => {
     switch (currentStatus) {
       case "focus":
         if (counter <= 0 && step < 4) {
@@ -75,7 +88,25 @@ export function HomePage() {
       default:
         break;
     }
-  }, [counter, currentStatus, step, currentShortBreakTime]);
+    const state: AppStateModel = {
+      time: Date.now(),
+      isPaused,
+      isRunning,
+      counter,
+      currentStatus,
+      step,
+    };
+    AsyncStorage.setItem("APP_STATE", JSON.stringify(state));
+  }, [
+    step,
+    isRunning,
+    isPaused,
+    counter,
+    currentStatus,
+    currentFocusTime,
+    currentShortBreakTime,
+    currentLongBreakTime,
+  ]);
 
   function handleStart() {
     setIsRunning(true);
