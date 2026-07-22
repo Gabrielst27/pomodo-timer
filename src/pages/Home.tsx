@@ -1,12 +1,12 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 import { TNavigationScreenProps } from "../AppRoutes";
 import { Button } from "../shared/components/Button";
 import { CircularProgress } from "../shared/components/CircularProgress";
 import { Theme } from "../shared/themes/Theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Text } from "../shared/components/Text";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppStateModel } from "../models/app-state.model";
 import { updateStateByElapsedTime } from "../shared/helpers/update-state-by-elapsed-time";
@@ -14,17 +14,22 @@ import { updateStateByElapsedTime } from "../shared/helpers/update-state-by-elap
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
 
+  const [appRunningState, setAppRunningState] = useState(AppState.currentState);
+  useEffect(() => {
+    const listener = AppState.addEventListener("change", setAppRunningState);
+    return () => listener.remove();
+  }, []);
+
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<
     "focus" | "short_break" | "long_break"
   >("focus");
-
-  const [currentFocusTime, setCurrentFocusTime] = useState(0.15 * 60);
-  const [currentShortBreakTime, setCurrentShortBreakTime] = useState(0.05 * 60);
-  const [currentLongBreakTime, setCurrentLongBreakTime] = useState(0.1 * 60);
-  const [counter, setCounter] = useState(0.15 * 60);
+  const [currentFocusTime, setCurrentFocusTime] = useState(25 * 60);
+  const [currentShortBreakTime, setCurrentShortBreakTime] = useState(5 * 60);
+  const [currentLongBreakTime, setCurrentLongBreakTime] = useState(15 * 60);
+  const [counter, setCounter] = useState(25 * 60);
 
   useFocusEffect(
     useCallback(() => {
@@ -55,19 +60,6 @@ export function HomePage() {
   }, [isRunning, isPaused]);
 
   useEffect(() => {
-    AsyncStorage.getItem("APP_STATE").then((value) => {
-      const appState: AppStateModel | null = JSON.parse(value || "null");
-      if (!appState) return;
-      const updatedAppState = updateStateByElapsedTime(appState);
-      setStep(updatedAppState.step);
-      setIsRunning(updatedAppState.isRunning);
-      setIsPaused(updatedAppState.isPaused);
-      setCounter(updatedAppState.counter);
-      setCurrentStatus(updatedAppState.currentStatus);
-    });
-  }, []);
-
-  useEffect(() => {
     switch (currentStatus) {
       case "focus":
         if (counter <= 0 && step < 4) {
@@ -90,18 +82,20 @@ export function HomePage() {
       default:
         break;
     }
-    const state: AppStateModel = {
-      time: Date.now(),
-      isPaused,
-      isRunning,
-      counter,
-      currentStatus,
-      step,
-      currentFocusTime,
-      currentShortBreakTime,
-      currentLongBreakTime,
-    };
-    AsyncStorage.setItem("APP_STATE", JSON.stringify(state));
+    AsyncStorage.setItem(
+      "APP_STATE",
+      JSON.stringify({
+        time: Date.now(),
+        isPaused,
+        isRunning,
+        counter,
+        currentStatus,
+        step,
+        currentFocusTime,
+        currentShortBreakTime,
+        currentLongBreakTime,
+      }),
+    );
   }, [
     step,
     isRunning,
@@ -112,6 +106,41 @@ export function HomePage() {
     currentShortBreakTime,
     currentLongBreakTime,
   ]);
+
+  useEffect(() => {
+    AsyncStorage.getItem("APP_STATE").then((value) => {
+      const appState: AppStateModel | null = JSON.parse(value || "null");
+      if (!appState) return;
+      const updatedAppState = updateStateByElapsedTime(appState);
+      setStep(updatedAppState.step);
+      setIsRunning(updatedAppState.isRunning);
+      setIsPaused(updatedAppState.isPaused);
+      setCounter(updatedAppState.counter);
+      setCurrentStatus(updatedAppState.currentStatus);
+    });
+  }, []);
+
+  const shouldUpdate = useRef(true);
+  useEffect(() => {
+    if (shouldUpdate.current) {
+      shouldUpdate.current = false;
+
+      AsyncStorage.getItem("APP_STATE").then((value) => {
+        const appState: AppStateModel | null = JSON.parse(value || "null");
+        if (!appState) return;
+        const updatedAppState = updateStateByElapsedTime(appState);
+        setStep(updatedAppState.step);
+        setIsRunning(updatedAppState.isRunning);
+        setIsPaused(updatedAppState.isPaused);
+        setCounter(updatedAppState.counter);
+        setCurrentStatus(updatedAppState.currentStatus);
+      });
+    }
+
+    if (appRunningState === "background") {
+      shouldUpdate.current = true;
+    }
+  }, [appRunningState]);
 
   function handleStart() {
     setIsRunning(true);
