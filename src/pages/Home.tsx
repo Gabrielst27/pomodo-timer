@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { TNavigationScreenProps } from "../AppRoutes";
 import { Button } from "../shared/components/Button";
@@ -6,7 +6,8 @@ import { CircularProgress } from "../shared/components/CircularProgress";
 import { Theme } from "../shared/themes/Theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Text } from "../shared/components/Text";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
@@ -18,10 +19,25 @@ export function HomePage() {
     "focus" | "short_break" | "long_break"
   >("focus");
 
-  const [currentFocusTime] = useState(0.15 * 60);
-  const [currentShortBreakTime] = useState(0.05 * 60);
-  const [currentLongBreakTime] = useState(0.1 * 60);
+  const [currentFocusTime, setCurrentFocusTime] = useState(0.15 * 60);
+  const [currentShortBreakTime, setCurrentShortBreakTime] = useState(0.05 * 60);
+  const [currentLongBreakTime, setCurrentLongBreakTime] = useState(0.1 * 60);
   const [counter, setCounter] = useState(0.15 * 60);
+
+  useFocusEffect(
+    useCallback(() => {
+      Promise.all([
+        AsyncStorage.getItem("FOCUS_PERIOD"),
+        AsyncStorage.getItem("SHORT_BREAK"),
+        AsyncStorage.getItem("LONG_BREAK"),
+      ]).then(([focus, short, long]) => {
+        setCurrentFocusTime(JSON.parse(focus || "25") * 60);
+        setCurrentShortBreakTime(JSON.parse(short || "5") * 60);
+        setCurrentLongBreakTime(JSON.parse(long || "15") * 60);
+        setCounter(JSON.parse(focus || "25") * 60);
+      });
+    }, []),
+  );
 
   useEffect(() => {
     if (!isRunning || isPaused) return;
@@ -71,6 +87,7 @@ export function HomePage() {
 
   function handleStop() {
     setStep(1);
+    setCurrentStatus("focus");
     setIsRunning(false);
     setIsPaused(false);
     setCounter(currentFocusTime);
@@ -150,22 +167,30 @@ export function HomePage() {
 
           <View
             style={
-              step >= 1 ? styles.pomodorosComplete : styles.pomodorosIndicator
+              step >= 2 || currentStatus === "long_break"
+                ? styles.pomodorosComplete
+                : styles.pomodorosIndicator
             }
           />
           <View
             style={
-              step >= 2 ? styles.pomodorosComplete : styles.pomodorosIndicator
+              step >= 3 || currentStatus === "long_break"
+                ? styles.pomodorosComplete
+                : styles.pomodorosIndicator
             }
           />
           <View
             style={
-              step >= 3 ? styles.pomodorosComplete : styles.pomodorosIndicator
+              step >= 4 || currentStatus === "long_break"
+                ? styles.pomodorosComplete
+                : styles.pomodorosIndicator
             }
           />
           <View
             style={
-              step >= 4 ? styles.pomodorosComplete : styles.pomodorosIndicator
+              currentStatus === "long_break"
+                ? styles.pomodorosComplete
+                : styles.pomodorosIndicator
             }
           />
         </View>
