@@ -10,11 +10,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppStateModel } from "../models/app-state.model";
 import { updateStateByElapsedTime } from "../shared/helpers/update-state-by-elapsed-time";
+import { NotificationService } from "../shared/services/notification-service";
 
 export function HomePage() {
   const navigation = useNavigation<TNavigationScreenProps>();
 
   const [appRunningState, setAppRunningState] = useState(AppState.currentState);
+
   useEffect(() => {
     const listener = AppState.addEventListener("change", setAppRunningState);
     return () => listener.remove();
@@ -118,6 +120,7 @@ export function HomePage() {
       setCounter(updatedAppState.counter);
       setCurrentStatus(updatedAppState.currentStatus);
     });
+    NotificationService.requestPermission();
   }, []);
 
   const shouldUpdate = useRef(true);
@@ -141,6 +144,14 @@ export function HomePage() {
       shouldUpdate.current = true;
     }
   }, [appRunningState]);
+
+  useEffect(() => {
+    if (appRunningState !== "active" && isRunning && !isPaused) {
+      NotificationService.activateNotification();
+    } else {
+      NotificationService.deactivateNotification();
+    }
+  }, [appRunningState, isRunning, isPaused]);
 
   function handleStart() {
     setIsRunning(true);
