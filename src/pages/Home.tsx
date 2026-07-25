@@ -32,6 +32,7 @@ export function HomePage() {
   const [currentShortBreakTime, setCurrentShortBreakTime] = useState(5 * 60);
   const [currentLongBreakTime, setCurrentLongBreakTime] = useState(15 * 60);
   const [counter, setCounter] = useState(25 * 60);
+  const [showNotification, setShowNotification] = useState(true);
 
   useFocusEffect(
     useCallback(() => {
@@ -39,11 +40,13 @@ export function HomePage() {
         AsyncStorage.getItem("FOCUS_PERIOD"),
         AsyncStorage.getItem("SHORT_BREAK"),
         AsyncStorage.getItem("LONG_BREAK"),
-      ]).then(([focus, short, long]) => {
+        AsyncStorage.getItem("SHOW_NOTIFICATIONS"),
+      ]).then(([focus, short, long, showNotification]) => {
         setCurrentFocusTime(JSON.parse(focus || "25") * 60);
         setCurrentShortBreakTime(JSON.parse(short || "5") * 60);
         setCurrentLongBreakTime(JSON.parse(long || "15") * 60);
         setCounter(JSON.parse(focus || "25") * 60);
+        setShowNotification(JSON.parse(`${showNotification}` || "false"));
       });
     }, []),
   );
@@ -146,12 +149,16 @@ export function HomePage() {
   }, [appRunningState]);
 
   useEffect(() => {
+    if (!showNotification) {
+      NotificationService.deactivateNotification();
+      return;
+    }
     if (appRunningState !== "active" && isRunning && !isPaused) {
       NotificationService.activateNotification();
     } else {
       NotificationService.deactivateNotification();
     }
-  }, [appRunningState, isRunning, isPaused]);
+  }, [appRunningState, isRunning, isPaused, showNotification]);
 
   function handleStart() {
     setIsRunning(true);

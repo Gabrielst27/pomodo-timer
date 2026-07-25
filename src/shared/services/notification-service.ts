@@ -4,8 +4,6 @@ import { Alert } from "react-native";
 import { updateStateByElapsedTime } from "../helpers/update-state-by-elapsed-time";
 
 notifee.onBackgroundEvent(async (event) => {
-  console.log("BACKGROUND", event);
-
   if (event.type !== EventType.DISMISSED && event.type !== EventType.DELIVERED)
     return;
 
