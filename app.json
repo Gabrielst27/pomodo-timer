@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "pomodoro-timer",
+    "name": "Pomodoro Timer",
+    "description": "Utilizado para ajudar no gerenciamento do tempo através de ciclos pomodoros",
     "slug": "pomodoro-timer",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/icon.png",
